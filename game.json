@@ -1,0 +1,64 @@
+{
+  "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
+  "title": "Sky Jumper",
+  "description": "Bounce higher and higher on wooden platforms, springs and moving clouds, from blue sky to starry night. A free endless jumping game in your browser.",
+  "about": "Sky Jumper is an endless vertical jumping game starring a small orange critter with a big appetite for heights. It bounces automatically every time it lands on a platform; your only job is to steer it left and right so it lands on the next one, and the next, climbing ever higher.\n\nThe platforms are not all the same. Grassy wooden planks are safe, blue platforms slide from side to side, cracked planks snap the moment you touch them, and springs launch you far up the screen. Fly off one side of the screen and you come back on the other. Higher up, birds start crossing the sky: jump on them from above, or keep well away.\n\nAs you climb, the sky slowly changes from a bright morning blue to a warm sunset and finally to a starry night. Fall below the bottom of the screen and the game is over, so keep bouncing and beat your highest climb.",
+  "howToPlay": "Move left and right to land on the platforms; jumping is automatic. Use the arrow keys, tilt your phone, or touch and hold the side you want to move towards. Springs send you higher, cracked planks break. Do not fall off the bottom.",
+  "controls": [
+    {
+      "input": "← / → (A / D)",
+      "action": "Move left and right"
+    },
+    {
+      "input": "Touch and hold",
+      "action": "Move towards your finger"
+    },
+    {
+      "input": "Tilt the phone",
+      "action": "Steer on mobile"
+    },
+    {
+      "input": "Esc / P",
+      "action": "Pause"
+    }
+  ],
+  "tips": [
+    "Aim for springs: they skip a lot of platforms at once.",
+    "Cracked planks give no bounce, so never count on them.",
+    "Use the screen wrap to reach platforms on the far side faster.",
+    "Land on birds from above to bounce off them."
+  ],
+  "faq": [
+    {
+      "question": "Is Sky Jumper free to play?",
+      "answer": "Yes. Sky Jumper is free and runs in your browser with no download or account."
+    },
+    {
+      "question": "How do I control it on a phone?",
+      "answer": "Tilt the phone left and right, or touch and hold the screen on the side you want to move towards."
+    },
+    {
+      "question": "Does it ever end?",
+      "answer": "No. The sky goes on forever; the game ends only when you fall."
+    }
+  ],
+  "category": "Arcade",
+  "tags": [
+    "sky jumper",
+    "jumping",
+    "endless",
+    "platforms",
+    "arcade"
+  ],
+  "author": "PewPlay",
+  "playMode": "SinglePlayer",
+  "orientation": "portrait",
+  "cover": "cover.jpg",
+  "screenshots": [
+    "screenshots/1.jpg",
+    "screenshots/2.jpg",
+    "screenshots/3.jpg"
+  ],
+  "added": "2026-12-01",
+  "draft": false
+}

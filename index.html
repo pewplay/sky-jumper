@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sky Jumper</title>
+  <link rel="stylesheet" href="style.css">
+  <style>:root { --bg: #7cc7f2; --accent: #ff7a59; }</style>
+</head>
+<body>
+  <main id="game-container">
+    <canvas id="game" aria-label="Sky Jumper game area"></canvas>
+
+    <div class="topbar">
+      <button id="pause-btn" class="icon-btn" type="button" aria-label="Pause"></button>
+      <button id="mute-btn" class="icon-btn" type="button" aria-label="Mute"></button>
+    </div>
+
+    <!-- Menu / pausa / fine partita -->
+    <div id="overlay" class="overlay">
+      <div class="overlay-content">
+        <h1 id="overlay-title"></h1>
+        <p id="overlay-text"></p>
+        <div id="overlay-choices"></div>
+        <div id="overlay-buttons"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Percorsi SEMPRE relativi: il gioco viene pubblicato in /<nome-repo>/play/ -->
+  <script>window.PP_INFO = {"howToPlay": "Move left and right to land on the platforms; jumping is automatic. Use the arrow keys, tilt your phone, or touch and hold the side you want to move towards. Springs send you higher, cracked planks break. Do not fall off the bottom.", "controls": [{"input": "← / → (A / D)", "action": "Move left and right"}, {"input": "Touch and hold", "action": "Move towards your finger"}, {"input": "Tilt the phone", "action": "Steer on mobile"}, {"input": "Esc / P", "action": "Pause"}], "tips": ["Aim for springs: they skip a lot of platforms at once.", "Cracked planks give no bounce, so never count on them.", "Use the screen wrap to reach platforms on the far side faster.", "Land on birds from above to bounce off them."]};</script>
+  <script src="kit.js"></script>
+  <script src="art.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

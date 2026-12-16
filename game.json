@@ -1,21 +1,17 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Sky Jumper",
-  "description": "Bounce higher and higher on grassy planks, springs and sliding blue platforms, from blue morning to starry night. A free endless jumping game in your browser.",
-  "about": "Sky Jumper is an endless vertical jumping game starring a small orange critter with a big appetite for heights. It bounces automatically every time it lands on a platform; your only job is to steer it left and right so it lands on the next one, and the next, climbing ever higher.\n\nThe platforms are not all the same. Grassy wooden planks are safe, blue platforms slide from side to side, cracked planks snap the moment you touch them, and springs launch you far up the screen. Fly off one side of the screen and you come back on the other. Higher up, birds start crossing the sky: stomp them from above, or keep well away.\n\nChoose Gentle for wider, calmer platforms, Classic for the original climb, or Turbo for wider gaps and a x1.5 score. As you climb, the sky slowly changes from a bright morning blue to a warm sunset and finally to a starry night. Fall below the bottom of the screen and the game is over, so keep bouncing and beat your highest climb. Your climb is saved as you go, so you can pause and continue later.",
-  "howToPlay": "Move left and right to land on the platforms; jumping is automatic. Use the arrow keys, the on-screen pad, tilt your phone, or touch and hold the side you want to move towards. Springs send you higher, cracked planks break. Do not fall off the bottom.",
+  "description": "Bounce higher and higher on grassy planks, springs and sliding blue platforms, from a cream dawn to starry night. A free endless jumping game in your browser.",
+  "about": "Sky Jumper is an endless vertical jumping game starring a small orange critter with a big appetite for heights. It bounces automatically every time it lands on a platform; your only job is to steer it left and right so it lands on the next one, and the next, climbing ever higher.\n\nThe platforms are not all the same. Grassy wooden planks are safe, blue platforms slide from side to side, cracked planks snap the moment you touch them, and springs launch you far up the screen. Fly off one side of the screen and you come back on the other. Higher up, birds start crossing the sky: stomp them from above, or keep well away.\n\nChoose Gentle for wider, calmer platforms, Classic for the original climb, or Turbo for wider gaps and a x1.5 score. As you climb, the sky slowly changes from a cream dawn to a warm sunset and finally to a starry night. Fall below the bottom of the screen and the game is over, so keep bouncing and beat your highest climb. Your climb is saved as you go, so you can pause and continue later. The height and your best sit in a big scoreboard at the top of the screen, altitude markers tick by every 100 metres, and the red button in the top-right corner switches to fullscreen.",
+  "howToPlay": "Move left and right to land on the platforms; jumping is automatic. Use the arrow keys or A and D, drag sideways anywhere on the screen (a small ghost stick appears under your finger), or tilt your phone. Springs send you higher, cracked planks break. Do not fall off the bottom.",
   "controls": [
     {
       "input": "← / → (A / D)",
       "action": "Steer left and right"
     },
     {
-      "input": "On-screen pad ◀ ▶",
-      "action": "Hold to steer"
-    },
-    {
-      "input": "Touch and hold",
-      "action": "Move towards your finger"
+      "input": "Drag sideways",
+      "action": "Steer proportionally; a small ghost stick shows under your finger on touch screens"
     },
     {
       "input": "Tilt the phone",
@@ -23,7 +19,11 @@
     },
     {
       "input": "Esc / P",
-      "action": "Pause"
+      "action": "Pause (Esc leaves fullscreen first)"
+    },
+    {
+      "input": "Red button, top-right",
+      "action": "Fullscreen on or off"
     }
   ],
   "tips": [
@@ -40,7 +40,7 @@
     },
     {
       "question": "How do I control it on a phone?",
-      "answer": "Hold the on-screen pad, touch and hold the side you want to move towards, or tilt the phone left and right."
+      "answer": "Drag sideways anywhere on the screen: the critter follows your drag and a small ghost stick shows where your finger landed. You can also tilt the phone left and right."
     },
     {
       "question": "Does it ever end?",

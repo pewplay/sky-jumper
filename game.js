@@ -3,6 +3,10 @@
 //  Bounce from platform to platform ever higher: grassy planks,
 //  sliding blue platforms, cracked planks, springs and birds,
 //  from blue morning to starry night. Screen edges wrap.
+//  Dawn identity (cream/azure/coral), zero-bar HUD: mode top-left,
+//  big height scoreboard top-centre, red fullscreen top-right.
+//  Steering: keys, sideways drag anywhere (ghost stick under the
+//  finger, touch only) or tilt. No on-screen arrow pad.
 //  Classic keeps the original numbers (gravity 1350, bounce -640,
 //  spring -1150, platform width 70, gaps and odds as before);
 //  Gentle widens and calms, Turbo scores x1.5 with wider gaps.
@@ -90,8 +94,11 @@
   // ── DOM ───────────────────────────────────────────────────────
   function $(id) { return document.getElementById(id); }
   var canvas = $('game'), ctx = canvas.getContext('2d');
-  var hud = $('hud'), chipMain = $('chip-main'), chipBest = $('chip-best'), chipMode = $('chip-mode');
-  var msgEl = $('msg'), keysHint = $('keys-hint'), corner = $('corner'), pad = $('pad');
+  var hudMode = $('hud-mode'), hudModeName = $('hud-mode-name'), hudModeSub = $('hud-mode-sub');
+  var scoreEl = $('scoreboard'), sbHeight = $('sb-height'), sbBest = $('sb-best'), sbBestUnit = $('sb-best-unit');
+  var sbMidTop = $('sb-mid-top'), sbMidSub = $('sb-mid-sub');
+  var msgEl = $('msg'), keysHint = $('keys-hint');
+  var stickEl = $('stick'), stickKnob = $('stick-knob');
   var startEl = $('start'), overlay = $('overlay');
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -110,7 +117,8 @@
   var plats = [], hero = null, camY = 0, maxY = 0, clouds = [], birds = [];
   var bounces = 0, springs = 0, stomps = 0, lastMile = 0, birdWarned = false, lastGenBreak = false;
   var overAt = 0, geo = { s: 1, x0: 0 };
-  var keys = {}, pointerX = null, tiltX = 0, padDir = 0;
+  var keys = {}, pointerX = null, tiltX = 0;
+  var drag = null;   // { id, startX, axis } sideways-drag steering
   var msgTimer = 0, hintShown = false;
 
   function M() { return MODES[mode]; }
@@ -156,7 +164,7 @@
     var y = 560;
     while (y > -800) { pushPlat(newPlat(y)); y -= rand(55, 90); }
     hero = { x: VW / 2, y: 560, vy: -620, vx: 0, face: 1, squash: 0 };
-    camY = 0; maxY = 0; birds = []; tiltX = 0; pointerX = null; padDir = 0;
+    camY = 0; maxY = 0; birds = []; tiltX = 0; pointerX = null; drag = null; hideStick();
     bounces = 0; springs = 0; stomps = 0; lastMile = 0; birdWarned = false; lastGenBreak = false;
     clouds = [];
     for (var i = 0; i < 10; i++) clouds.push({ x: rng() * VW, y: rng() * 1400 - 800, s: rand(0.6, 1.4), d: rand(0.2, 0.6) });
@@ -195,11 +203,12 @@
 
   // ── flow ──────────────────────────────────────────────────────
   function showPlayUI(on) {
-    hud.classList.toggle('hidden', !on);
-    corner.classList.toggle('hidden', !on);
-    pad.classList.toggle('hidden', !on);
+    hudMode.classList.toggle('hidden', !on);
+    scoreEl.classList.toggle('hidden', !on);
     keysHint.classList.toggle('hidden', !on);
+    if (!on) { drag = null; hideStick(); }
   }
+  function hideStick() { if (stickEl) stickEl.classList.add('hidden'); }
   function startGame(newMode, seed) {
     if (newMode != null) { mode = newMode; storeSet('mode', mode); }
     prep(seed);
@@ -278,8 +287,8 @@
     var target = 0;
     if (keys.ArrowLeft || keys.KeyA) target = -1;
     if (keys.ArrowRight || keys.KeyD) target = 1;
-    if (padDir) target = padDir;
     if (pointerX !== null) target = clamp((pointerX - hero.x) / 60, -1, 1);
+    if (drag) target = drag.axis;
     if (Math.abs(tiltX) > 0.05) target = clamp(tiltX * 2.2, -1, 1);
     return target;
   }
@@ -369,10 +378,15 @@
     updateHud();
   }
   function updateHud() {
-    chipMain.textContent = '▲ ' + metres() + ' m';
-    var unit = M().mult > 1 ? ' pts' : ' m';
-    chipBest.textContent = '★ Best ' + Math.max(best(), points()) + unit;
-    chipMode.textContent = M().name + (M().mult > 1 ? ' ×1.5' : '');
+    sbHeight.textContent = metres();
+    sbBest.textContent = Math.max(best(), points());
+    sbBestUnit.textContent = M().mult > 1 ? ' pts' : ' m';
+    hudModeName.textContent = M().name + (M().mult > 1 ? ' ×1.5' : '');
+    hudModeSub.textContent = M().mult > 1
+      ? 'Score ' + points() + ' pts · wider gaps'
+      : 'Jumping is automatic — just steer';
+    sbMidTop.textContent = metres() > M().birds ? 'BIRDS UP HERE' : 'CLIMB';
+    sbMidSub.textContent = "DON'T FALL";
   }
 
   // ── drawing ───────────────────────────────────────────────────
@@ -469,6 +483,24 @@
       ctx.beginPath(); ctx.roundRect(x - 2 * s, y - 3 * s, w + 4 * s, 6 * s, 3 * s); ctx.fill();
       ctx.fillStyle = '#7fd86a';
       ctx.fillRect(x + 2 * s, y - 3 * s, w - 4 * s, 2 * s);
+      // grass tufts and one tiny flower, seeded by position
+      ctx.strokeStyle = '#3f9e35'; ctx.lineWidth = Math.max(1, 1.3 * s); ctx.lineCap = 'round';
+      for (var gi = 0; gi < 4; gi++) {
+        var gx = x + w * (0.14 + gi * 0.24) + ((Math.round(p.y) + gi * 37) % 7) * s;
+        ctx.beginPath();
+        ctx.moveTo(gx, y - 3 * s); ctx.lineTo(gx - 2 * s, y - 8 * s);
+        ctx.moveTo(gx + 2 * s, y - 3 * s); ctx.lineTo(gx + 4 * s, y - 7 * s);
+        ctx.stroke();
+      }
+      var fx = x + w * (0.2 + ((Math.round(p.y * 3) % 50) / 90));
+      ctx.fillStyle = '#fff3f6';
+      for (var fi = 0; fi < 4; fi++) {
+        ctx.beginPath();
+        ctx.arc(fx + Math.cos(fi * 1.57) * 2.2 * s, y - 7 * s + Math.sin(fi * 1.57) * 2.2 * s, 1.9 * s, 0, 7);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#ffd23f';
+      ctx.beginPath(); ctx.arc(fx, y - 7 * s, 1.7 * s, 0, 7); ctx.fill();
     }
     if (p.spring) {
       var sx = x + w * 0.7, sy = y;
@@ -530,8 +562,8 @@
     // sky changes with height: morning → sunset → starry night;
     // the dark theme starts at dusk.
     var h = clamp(metres() / 2500 + (dark ? 0.45 : 0), 0, 1);
-    var top = mixHex(mixHex('#4fa8e8', '#ff9a6a', clamp(h * 2, 0, 1)), '#1a1440', clamp(h * 2 - 1, 0, 1));
-    var bot = mixHex(mixHex('#bfe6ff', '#ffd2a8', clamp(h * 2, 0, 1)), '#3a2a70', clamp(h * 2 - 1, 0, 1));
+    var top = mixHex(mixHex('#5db2ec', '#ff9a6a', clamp(h * 2, 0, 1)), '#1a1440', clamp(h * 2 - 1, 0, 1));
+    var bot = mixHex(mixHex('#fff0d6', '#ffd2a8', clamp(h * 2, 0, 1)), '#3a2a70', clamp(h * 2 - 1, 0, 1));
     var g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, top); g.addColorStop(1, bot);
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -543,13 +575,66 @@
       }
     }
     var s = geo.s, x0 = geo.x0;
+    // sun low at dawn, sinking as you climb; moon takes over at night
+    var sunX = W * 0.82, sunY = H * (0.2 + h * 0.55);
+    if (h < 0.62) {
+      var sg = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 130);
+      sg.addColorStop(0, 'rgba(255,236,180,.95)');
+      sg.addColorStop(0.35, 'rgba(255,214,140,.55)');
+      sg.addColorStop(1, 'rgba(255,214,140,0)');
+      ctx.fillStyle = sg; ctx.fillRect(sunX - 130, sunY - 130, 260, 260);
+      ball(sunX, sunY, 34, h > 0.3 ? '#ffb36a' : '#ffe9a8');
+    } else {
+      ball(W * 0.82, H * 0.18, 26, '#f2ecd8');
+      ctx.fillStyle = top;
+      ctx.beginPath(); ctx.arc(W * 0.82 + 12, H * 0.18 - 6, 22, 0, 7); ctx.fill();
+    }
+    // clouds drift across the whole screen, not just the play column
     for (var i = 0; i < clouds.length; i++) {
       var c = clouds[i];
-      cloud(x0 + c.x * s, (c.y - camY * c.d) * s, c.s * s, h > 0.6);
+      var span = Math.max(VW * s, W);
+      var cxp = ((c.x * s - camY * 0.02 * c.d) % span + span) % span - 60;
+      cloud(cxp, (c.y - camY * c.d) * s, c.s * s, h > 0.6);
     }
-    if (x0 > 0) {
-      ctx.fillStyle = dark ? 'rgba(0,0,0,.18)' : 'rgba(255,255,255,.10)';
-      ctx.fillRect(0, 0, x0, H); ctx.fillRect(x0 + VW * s, 0, x0, H);
+    // decorative floating islets outside the play column (wide screens)
+    if (x0 > 90) {
+      for (var ii = 0; ii < 6; ii++) {
+        var side = ii % 2 ? 1 : -1;
+        var iw = 92 + (ii % 3) * 26;
+        var ix = side < 0 ? x0 * (0.22 + (ii % 3) * 0.16) : W - x0 * (0.22 + (ii % 3) * 0.16);
+        var iy = ((ii * 263 - camY * 0.45) % (H + 220) + H + 220) % (H + 220) - 110;
+        ctx.fillStyle = 'rgba(90,60,35,.55)';
+        ctx.beginPath();
+        ctx.moveTo(ix - iw / 2, iy); ctx.lineTo(ix + iw / 2, iy);
+        ctx.lineTo(ix + iw * 0.18, iy + 34); ctx.lineTo(ix - iw * 0.12, iy + 40);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = h > 0.6 ? 'rgba(70,110,80,.8)' : '#5fbf4a';
+        ctx.beginPath(); ctx.roundRect(ix - iw / 2 - 4, iy - 8, iw + 8, 11, 5); ctx.fill();
+        if (ii % 2 === 0) { // a little tree
+          ctx.strokeStyle = 'rgba(90,60,35,.8)'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(ix, iy - 6); ctx.lineTo(ix, iy - 26); ctx.stroke();
+          ctx.fillStyle = h > 0.6 ? 'rgba(60,100,75,.9)' : '#3f9e35';
+          ctx.beginPath(); ctx.arc(ix, iy - 36, 15, 0, 7); ctx.arc(ix - 11, iy - 27, 10, 0, 7); ctx.arc(ix + 11, iy - 27, 10, 0, 7); ctx.fill();
+        }
+      }
+    }
+    // altitude markers every 100 m across the play column
+    var mTop = Math.ceil((560 - camY) / 1000) * 100;
+    ctx.font = '800 12px system-ui, sans-serif';
+    for (var mm = Math.max(100, mTop - 300); mm < mTop + 300; mm += 100) {
+      var my = (560 - mm * 10 - camY) * s;
+      if (my < -10 || my > H + 10) continue;
+      ctx.strokeStyle = h > 0.6 ? 'rgba(255,255,255,.35)' : 'rgba(33,52,74,.28)';
+      ctx.lineWidth = 1.5; ctx.setLineDash([7, 7]);
+      ctx.beginPath(); ctx.moveTo(x0 + 4, my); ctx.lineTo(x0 + VW * s - 4, my); ctx.stroke();
+      ctx.setLineDash([]);
+      var label = mm + ' m';
+      var lw = ctx.measureText(label).width + 14;
+      ctx.fillStyle = h > 0.6 ? 'rgba(24,30,58,.75)' : 'rgba(255,248,236,.85)';
+      ctx.beginPath(); ctx.roundRect(x0 + 8, my - 22, lw, 18, 5); ctx.fill();
+      ctx.fillStyle = h > 0.6 ? '#f4f1e8' : '#33586e';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(label, x0 + 15, my - 12);
     }
     for (var j = 0; j < plats.length; j++) platform(plats[j]);
     for (var b = 0; b < birds.length; b++) drawBird(birds[b], time);
@@ -584,6 +669,7 @@
     if (e.code === 'ArrowLeft' || e.code === 'ArrowRight' || e.code === 'Space') e.preventDefault();
     keys[e.code] = true;
     if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) {
+      if (e.code === 'Escape' && fsElement()) return; // Esc leaves fullscreen, no pause
       if (state === 'play') pause();
       else if (state === 'pause') resume();
     }
@@ -602,34 +688,38 @@
     if (document.hidden && state === 'play') pause();
   });
 
-  function pointerWorldX(e) { return (e.clientX - geo.x0) / geo.s; }
+  // Sideways drag anywhere steers proportionally (relative, so the
+  // finger never has to cover the critter). On touch/pen a small
+  // ghost stick appears where the finger landed; mouse drags steer
+  // the same way with nothing drawn (desktop stays clean).
   canvas.addEventListener('pointerdown', function (e) {
-    if (state !== 'play') return;
+    if (state !== 'play' || drag) return;
     audio();
-    pointerX = pointerWorldX(e);
-    canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
+    drag = { id: e.pointerId, startX: e.clientX, axis: 0 };
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* synthetic pointer */ }
+    if (e.pointerType !== 'mouse') {
+      var cx = clamp(e.clientX, 48, W - 48), cy = clamp(e.clientY, 48, H - 48);
+      drag.cx = cx; drag.cy = cy;
+      stickEl.style.left = cx + 'px'; stickEl.style.top = cy + 'px';
+      stickKnob.style.transform = 'translate(-50%,-50%)';
+      stickEl.classList.remove('hidden');
+    }
   });
   canvas.addEventListener('pointermove', function (e) {
-    if (pointerX !== null && state === 'play') pointerX = pointerWorldX(e);
+    if (!drag || e.pointerId !== drag.id || state !== 'play') return;
+    var dx = clamp(e.clientX - drag.startX, -56, 56);
+    var a = dx / 56;
+    drag.axis = Math.abs(a) < 0.08 ? 0 : a;
+    if (drag.cx !== undefined) {
+      stickKnob.style.transform = 'translate(calc(-50% + ' + Math.round(dx * 0.55) + 'px),-50%)';
+    }
   });
-  function pointerEnd() { pointerX = null; }
+  function pointerEnd(e) {
+    if (drag && e.pointerId === drag.id) { drag = null; hideStick(); }
+  }
   canvas.addEventListener('pointerup', pointerEnd);
   canvas.addEventListener('pointercancel', pointerEnd);
-
-  function bindPad(id, dir) {
-    var el = $(id);
-    function on(e) { e.preventDefault(); audio(); padDir = dir; el.classList.add('held'); }
-    function off() { if (padDir === dir) padDir = 0; el.classList.remove('held'); }
-    el.addEventListener('pointerdown', on);
-    el.addEventListener('pointerup', off);
-    el.addEventListener('pointercancel', off);
-    el.addEventListener('pointerleave', off);
-    el.addEventListener('keydown', function (e) { if (e.code === 'Enter' || e.code === 'Space') on(e); });
-    el.addEventListener('keyup', off);
-    el.addEventListener('blur', off);
-  }
-  bindPad('pad-left', -1);
-  bindPad('pad-right', 1);
+  canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
   // tilt steering (original), with the iOS permission dance
   window.addEventListener('deviceorientation', function (e) {
@@ -644,8 +734,8 @@
     tiltBtn.addEventListener('click', function () {
       DeviceOrientationEvent.requestPermission().then(function (res) {
         if (res === 'granted') { tiltBtn.classList.add('hidden'); showMsg('Tilt steering on', 1400); }
-        else showMsg('Tilt not allowed — touch and hold instead', 2200);
-      }).catch(function () { showMsg('Tilt unavailable — touch and hold instead', 2200); });
+        else showMsg('Tilt not allowed — drag sideways instead', 2200);
+      }).catch(function () { showMsg('Tilt unavailable — drag sideways instead', 2200); });
     });
   }
 
@@ -673,7 +763,7 @@
     if (loadSave()) { enterPlay(); announce('Climb resumed at ' + metres() + ' metres.'); }
     else { storeDel('save'); refreshContinue(); }
   });
-  $('btn-pause').addEventListener('click', function () { if (state === 'play') pause(); });
+  $('btn-pause').addEventListener('click', function () { if (state === 'play') pause(); else if (state === 'pause') resume(); });
   var soundBtn = $('btn-sound');
   function refreshSound() {
     soundBtn.setAttribute('aria-pressed', muted ? 'false' : 'true');
@@ -685,6 +775,35 @@
     refreshSound();
     if (!muted) sfx.click();
   });
+  // ── fullscreen: red button top-right, also in the menu; hidden
+  // where unsupported (iPhone Safari) or if the request is refused.
+  var btnFs = $('btn-fullscreen');
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    var el = document.documentElement;
+    return !!(document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+      !!(el.requestFullscreen || el.webkitRequestFullscreen);
+  }
+  function syncFs() { btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('webkitfullscreenchange', syncFs);
+  btnFs.addEventListener('click', function () {
+    btnFs.blur();
+    try {
+      var pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        var el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(function () { btnFs.classList.add('hidden'); });
+    } catch (err) { btnFs.classList.add('hidden'); }
+  });
+  for (var bi = 0, btns = [$('btn-pause'), soundBtn, btnFs]; bi < btns.length; bi++) {
+    btns[bi].addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+  }
+
   $('ov-primary').addEventListener('click', function () {
     audio(); sfx.click();
     if (state === 'pause') resume();

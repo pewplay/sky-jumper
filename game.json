@@ -1,9 +1,10 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Sky Jumper",
-  "description": "Bounce higher and higher on grassy planks, springs and sliding blue platforms, from a cream dawn to starry night. A free endless jumping game in your browser.",
-  "about": "Sky Jumper is an endless vertical jumping game starring a small orange critter with a big appetite for heights. It bounces automatically every time it lands on a platform; your only job is to steer it left and right so it lands on the next one, and the next, climbing ever higher.\n\nThe platforms are not all the same. Grassy wooden planks are safe, blue platforms slide from side to side, cracked planks snap the moment you touch them, and springs launch you far up the screen. Fly off one side of the screen and you come back on the other. Higher up, birds start crossing the sky: stomp them from above, or keep well away.\n\nChoose Gentle for wider, calmer platforms, Classic for the original climb, or Turbo for wider gaps and a x1.5 score. As you climb, the sky slowly changes from a cream dawn to a warm sunset and finally to a starry night. Fall below the bottom of the screen and the game is over, so keep bouncing and beat your highest climb. Your climb is saved as you go, so you can pause and continue later. The height and your best sit in a big scoreboard at the top of the screen, altitude markers tick by every 100 metres, and the red button in the top-right corner switches to fullscreen.",
-  "howToPlay": "Move left and right to land on the platforms; jumping is automatic. Use the arrow keys or A and D, drag sideways anywhere on the screen (a small ghost stick appears under your finger), or tilt your phone. Springs send you higher, cracked planks break. Do not fall off the bottom.",
+  "seoTitle": "Sky Jumper: Free Endless Jumping Game Online",
+  "description": "Sky Jumper is a free endless jumping game in your browser: bounce up planks, springs and sliding platforms from a cream dawn to starry night.",
+  "about": "Sky Jumper is an endless vertical jumping game starring a small orange critter with a big appetite for heights. It bounces automatically every time it lands on a platform; your only job is to steer it left and right so it lands on the next one, and the next, climbing ever higher.\n\nThe platforms are not all the same. Grassy wooden planks are safe, blue platforms slide from side to side, cracked planks snap the moment you touch them, and springs launch you far up the screen. Fly off one side of the screen and you come back on the other. Higher up, birds start crossing the sky: stomp them from above, or keep well away.\n\nChoose Gentle for wider, calmer platforms, Classic for the original climb, or Turbo for wider gaps and a x1.5 score. As you climb, the sky slowly changes from a cream dawn to a warm sunset and finally to a starry night. Fall below the bottom of the screen and the game is over, so keep bouncing and beat your highest climb. Your climb is saved as you go, so you can pause and continue later. The height and your best sit in a big scoreboard at the top of the screen, and altitude markers tick by every 100 metres.",
+  "howToPlay": "Sky Jumper is an endless vertical game where your goal is to climb as high as possible. Your critter jumps automatically, so simply steer left and right onto platforms. Use arrow keys or A and D, drag sideways, or tilt your phone. Leaving one side of the screen brings you back on the other.\n\nWooden planks are safe, blue platforms move, cracked planks snap, and springs launch you higher. Stomp birds from above or avoid them. Falling below the screen ends the game. Gentle has wider, calmer platforms, Classic is the original climb, and Turbo has wider gaps with 1.5 times scoring. Your current height and best score are shown, and your climb is saved so you can continue later.",
   "controls": [
     {
       "input": "← / → (A / D)",
@@ -34,6 +35,14 @@
     "Turbo pays x1.5 points, but the gaps are wider."
   ],
   "faq": [
+    {
+      "question": "How do you play Sky Jumper?",
+      "answer": "Guide the bouncing critter onto one platform after another without falling. Use springs for big boosts, avoid relying on cracked planks, and wrap around the screen to reach far platforms."
+    },
+    {
+      "question": "What are the difficulty modes in Sky Jumper?",
+      "answer": "Gentle offers wider and calmer platforms, Classic is the original climb, and Turbo has wider gaps with a 1.5 times score multiplier."
+    },
     {
       "question": "Is Sky Jumper free to play?",
       "answer": "Yes. Sky Jumper is free and runs in your browser with no download or account."
